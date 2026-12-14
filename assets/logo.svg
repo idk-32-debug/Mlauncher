@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ml-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="ml-inner" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1215"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#ml-bg)"/>
+  <rect x="8" y="8" width="48" height="48" rx="10" fill="url(#ml-inner)"/>
+  <path d="M18 44V20h6.4l7.6 11.4L39.6 20H46v24h-6V30.2l-6.6 9.6h-2.8L24 30.2V44h-6z" fill="url(#ml-bg)"/>
+  <rect x="29" y="14" width="6" height="4" rx="1" fill="#34d399"/>
+</svg>

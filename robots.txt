@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /downloads/
+Disallow: /serve.py
+Disallow: /.owner_token

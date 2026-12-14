@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b11" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Mlauncher.UK.NF · The clean Minecraft launcher</title>
+  <meta name="description" content="Mlauncher.UK.NF is a fast, ad-free Minecraft launcher built by fortlegend with Vanilla, Fabric, Forge, NeoForge & Bedrock instances, local Servers with Owner Console, Modrinth addons, popular Creator skins, and 9 themes." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-dots" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a href="#top" class="brand">
+        <img src="assets/icon.png" alt="Mlauncher.UK.NF logo" width="28" height="28" class="brand-icon" />
+        <span>Mlauncher<em class="brand-tld">.UK.NF</em></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#loaders">Loaders</a>
+        <a href="#download">Downloads</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="topbar-cta">
+        <button type="button" class="btn btn-primary btn-sm" id="topbarDownloadBtn">Download v1.0.0</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero shell">
+      <div class="hero-pill">
+        <span class="dot"></span>
+        Mlauncher.UK.NF · v1.0.0 · Zero ads · Zero telemetry · By fortlegend
+      </div>
+      <h1>Every Minecraft version.<br /><span>Zero clutter. Pure speed.</span></h1>
+      <p class="hero-sub">
+        Run isolated instances for <strong>Vanilla</strong>, <strong>Fabric</strong>, <strong>Forge</strong>,
+        <strong>NeoForge</strong>, and <strong>Bedrock</strong>. Host local servers with an <strong>Owner Console</strong>,
+        browse Modrinth addons with <strong>Install</strong> or <strong>With dependencies</strong>, equip popular <strong>Creator skins</strong>, and switch across <strong>9 themes</strong>.
+      </p>
+
+      <!-- Hero Primary CTA Buttons (Download for Windows + Other versions) -->
+      <div class="hero-dl-row">
+        <button type="button" class="hero-win-btn" id="heroDownloadWinBtn">
+          <svg class="win-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="currentColor" d="M3 5.5 11 4.4v7.2H3V5.5Zm9-1.2 9-1.3v8.6h-9V4.3ZM3 12.4h8v7.2l-8-1.1v-6.1Zm9 0h9V21l-9-1.3v-7.3Z"/>
+          </svg>
+          <span class="hero-win-text">
+            <strong>Download for Windows</strong>
+            <small>Installer or standalone</small>
+          </span>
+          <span class="hero-win-arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <button type="button" class="hero-other-btn" id="heroOtherVersionsBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+          </svg>
+          <span>Other versions</span>
+        </button>
+      </div>
+
+      <!-- Live Downloads + Trust Strip right below download buttons -->
+      <div class="hero-trust-bar">
+        <div class="trust-item trust-downloads">
+          <strong id="heroTotalDownloads">0</strong>
+          <span>total downloads</span>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Offline local accounts</span>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Official Microsoft authorization</span>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Windows · Linux · Android</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Launcher Preview -->
+    <section class="preview-section shell" id="preview">
+      <div class="section-head">
+        <span class="eyebrow">Interactive Preview</span>
+        <h2>Experience Mlauncher.UK.NF right here</h2>
+        <p>Test launching Java or Bedrock instances, hover over <strong>With dependencies</strong> in Addons, test the Owner Server Console, or switch themes live.</p>
+      </div>
+
+      <div class="window-frame" id="demoWindowFrame" data-demo-mode="dark">
+        <div class="window-chrome">
+          <div class="chrome-dots"><span></span><span></span><span></span></div>
+          <div class="chrome-title">Mlauncher.UK.NF · v1.0.0</div>
+          <div class="chrome-tag">Live Demo</div>
+        </div>
+        <div class="demo-app">
+          <!-- Slim Icon Rail matching Desktop App -->
+          <aside class="demo-rail">
+            <img src="assets/icon.png" alt="MLauncher" class="demo-rail-logo" />
+            <button class="demo-rail-btn active" data-demo-tab="instances" title="Instances">
+              <svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </button>
+            <button class="demo-rail-btn" data-demo-tab="addons" title="Addons (Modrinth)">
+              <svg viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
+            </button>
+            <button class="demo-rail-btn" data-demo-tab="servers" title="Servers & Owner Console">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/><circle cx="7.5" cy="16.5" r="1" fill="currentColor"/></svg>
+            </button>
+            <button class="demo-rail-btn" data-demo-tab="versions" title="Versions">
+              <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg>
+            </button>
+            <button class="demo-rail-btn" data-demo-tab="themes" title="Themes &amp; Modes">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+            </button>
+          </aside>
+
+          <div class="demo-main">
+            <!-- Demo Progress Bar -->
+            <div class="demo-progress hidden" id="demoProgress">
+              <div class="demo-progress-row">
+                <span class="demo-pill" id="demoProgressPill">Preparing</span>
+                <span id="demoProgressMsg">Checking Minecraft assets...</span>
+              </div>
+              <div class="demo-bar-track"><div class="demo-bar-fill" id="demoBarFill"></div></div>
+            </div>
+
+            <!-- Tab: Instances -->
+            <div class="demo-panel active" id="demo-tab-instances">
+              <div class="demo-head">
+                <h3>Instances</h3>
+                <div class="demo-filter-row" id="demoFilters">
+                  <button class="chip active" data-f="all">All</button>
+                  <button class="chip" data-f="vanilla">Vanilla</button>
+                  <button class="chip" data-f="fabric">Fabric</button>
+                  <button class="chip" data-f="forge">Forge</button>
+                  <button class="chip" data-f="neoforge">NeoForge</button>
+                  <button class="chip" data-f="bedrock">Bedrock</button>
+                </div>
+              </div>
+              <div class="demo-grid" id="demoInstancesGrid"></div>
+            </div>
+
+            <!-- Tab: Addons -->
+            <div class="demo-panel" id="demo-tab-addons">
+              <div class="demo-head">
+                <h3>Modrinth Addons</h3>
+                <span class="muted">Hover "With dependencies" to see what it downloads</span>
+              </div>
+              <div class="demo-grid" id="demoAddonsGrid"></div>
+            </div>
+
+            <!-- Tab: Servers -->
+            <div class="demo-panel" id="demo-tab-servers">
+              <div class="demo-head">
+                <h3>Local Servers &amp; Owner Console</h3>
+                <span class="muted">Vanilla &amp; Paper servers with full live command control</span>
+              </div>
+              <div class="demo-card">
+                <div class="demo-card-foot" style="margin-top:0">
+                  <div>
+                    <h4>Survival SMP · localhost:25565</h4>
+                    <div class="demo-tags"><span class="demo-tag">26.3</span><span class="demo-tag vanilla">Paper</span><span class="demo-tag">Online · 2048 MB</span></div>
+                  </div>
+                  <span class="demo-pill">Owner Console Active</span>
+                </div>
+                <pre class="demo-console" id="demoServerLog">[20:14:02] Starting Paper 26.3 on localhost:25565...
+[20:14:09] Done (6.4s)! For help, type "help"
+[20:15:11] &gt; op fortlegend
+[20:15:11] Made fortlegend a server operator</pre>
+                <div class="demo-btn-group">
+                  <button type="button" class="chip" data-demo-srv-cmd="time set day">time set day</button>
+                  <button type="button" class="chip" data-demo-srv-cmd="weather clear">weather clear</button>
+                  <button type="button" class="chip" data-demo-srv-cmd="save-all">save-all</button>
+                  <button type="button" class="chip" data-demo-srv-cmd="say Welcome to Mlauncher.UK.NF!">say Welcome!</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Versions -->
+            <div class="demo-panel" id="demo-tab-versions">
+              <div class="demo-head">
+                <h3>Official Mojang Manifest &amp; Bedrock</h3>
+                <span class="muted">Modern 26.x, classic 1.x, and Bedrock Edition supported</span>
+              </div>
+              <div class="demo-table">
+                <div class="demo-tr head"><span>Version</span><span>Channel</span><span>Runtime</span><span>Loaders</span></div>
+                <div class="demo-tr"><strong>26.3</strong><span>release</span><code>Java 25</code><span>Vanilla · Fabric · NeoForge · Forge</span></div>
+                <div class="demo-tr"><strong>1.26.65.1</strong><span>bedrock</span><code>Windows UWP</code><span>Bedrock Edition</span></div>
+                <div class="demo-tr"><strong>1.21.4</strong><span>release</span><code>Java 21</code><span>Vanilla · Fabric · NeoForge · Forge</span></div>
+                <div class="demo-tr"><strong>1.20.1</strong><span>release</span><code>Java 17</code><span>Vanilla · Fabric · Forge</span></div>
+                <div class="demo-tr"><strong>1.12.2</strong><span>release</span><code>Java 8</code><span>Vanilla · Forge</span></div>
+              </div>
+            </div>
+
+            <!-- Tab: Themes -->
+            <div class="demo-panel" id="demo-tab-themes">
+              <div class="demo-head">
+                <h3>9 Themes &amp; Color Modes</h3>
+                <span class="muted">Try switching the preview mode live</span>
+              </div>
+              <div class="demo-mode-row">
+                <button class="chip active" data-demo-mode-btn="dark">Dark (Default)</button>
+                <button class="chip" data-demo-mode-btn="oled">OLED Pure Black</button>
+                <button class="chip" data-demo-mode-btn="light">Light Mode</button>
+              </div>
+              <div class="demo-theme-tags">
+                <span class="demo-tag">Default</span>
+                <span class="demo-tag">Minecraft</span>
+                <span class="demo-tag">Modrinth</span>
+                <span class="demo-tag">Neon Cyber</span>
+                <span class="demo-tag">Sakura</span>
+                <span class="demo-tag">Crimson Forge</span>
+                <span class="demo-tag">Arctic Frost</span>
+                <span class="demo-tag">Royal Gold</span>
+                <span class="demo-tag">End Void</span>
+              </div>
+              <p class="muted" style="font-size:13px">Plus custom background images, reduce motion, background pattern toggle, and top-bar navigation inside Settings → Personalization.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features-section shell" id="features">
+      <div class="section-head">
+        <span class="eyebrow">Why Mlauncher.UK.NF</span>
+        <h2>Designed for players who hate launcher bloat</h2>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="f-icon">01</div>
+          <h3>Java + Bedrock Instances</h3>
+          <p>Run isolated instances for Vanilla, Fabric, Forge, NeoForge, and Minecraft Bedrock Edition without mixing worlds, mods, or packs.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">02</div>
+          <h3>Local Servers + Owner Console</h3>
+          <p>Create Vanilla or Paper Minecraft servers in one click, auto-accept EULA, and run live owner commands (`op`, `gamemode`, `time`, `ban`) right in the console.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">03</div>
+          <h3>Modrinth + Dependencies</h3>
+          <p>Install a mod solo with <strong>Install</strong>, or click <strong>With dependencies</strong> to pull every required library mod (like Fabric API or Sodium) automatically.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">04</div>
+          <h3>Creator Skins &amp; 15 Capes</h3>
+          <p>Equip official Minecraft defaults, popular creator skins (Dream, Technoblade, DanTDM, Grian &amp; more), or fetch any username with a live 3D walking preview.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">05</div>
+          <h3>9 Themes &amp; Undo Navigation</h3>
+          <p>Switch between 9 custom themes with Light/Dark/OLED modes, custom backgrounds, and instant Back/Forward (`&lt;` `&gt;`) history navigation.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">06</div>
+          <h3>Auto Java 25, 21, 17 &amp; 8</h3>
+          <p>MLauncher matches the exact Eclipse Temurin Java version needed for every release — from classic 1.12.2 all the way to Minecraft 26.3.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Loaders Matrix -->
+    <section class="loaders-section shell" id="loaders">
+      <div class="section-head">
+        <span class="eyebrow">Ecosystem</span>
+        <h2>First-class support for Java &amp; Bedrock</h2>
+      </div>
+      <div class="loaders-grid loaders-5">
+        <div class="loader-card vanilla">
+          <div class="loader-badge">Vanilla</div>
+          <h3>Official Mojang</h3>
+          <p>Full manifest support including 26.x releases, snapshots, and classic 1.x builds.</p>
+        </div>
+        <div class="loader-card fabric">
+          <div class="loader-badge">Fabric</div>
+          <h3>Lightweight &amp; Fast</h3>
+          <p>Live builds from Fabric Meta API with automatic Modrinth dependency resolution.</p>
+        </div>
+        <div class="loader-card neoforge">
+          <div class="loader-badge">NeoForge</div>
+          <h3>Modern Modding</h3>
+          <p>Direct NeoForged Maven integration supporting 1.21.x and new 26.x releases.</p>
+        </div>
+        <div class="loader-card forge">
+          <div class="loader-badge">Forge</div>
+          <h3>Classic &amp; Modern</h3>
+          <p>Recommended and latest Forge builds discovered directly from Forge Maven.</p>
+        </div>
+        <div class="loader-card bedrock">
+          <div class="loader-badge">Bedrock</div>
+          <h3>Minecraft Bedrock</h3>
+          <p>Detect and launch Minecraft for Windows with isolated pack &amp; world folders.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads & Owner Release Uploads Hub (Windows, Linux, Android & Other) -->
+    <section class="download-section shell" id="download">
+      <div class="section-head">
+        <span class="eyebrow">Downloads &amp; Releases</span>
+        <h2>Get Mlauncher.UK.NF for your OS</h2>
+        <p>Download builds for Windows, Linux, Android, or other systems — or upload new release installers directly below.</p>
+      </div>
+
+      <div class="dl-hub-summary">
+        <div class="dl-hub-count">
+          <span class="dl-count-dot"></span>
+          <strong id="hubTotalDownloads">0</strong>
+          <span>total downloads across all platforms</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="openOsChooserFromHubBtn">Open OS Chooser</button>
+      </div>
+
+      <div class="os-upload-grid">
+        <!-- Windows -->
+        <article class="os-card" data-os-card="windows">
+          <div class="os-card-head">
+            <div class="os-card-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 5.5 11 4.4v7.2H3V5.5Zm9-1.2 9-1.3v8.6h-9V4.3ZM3 12.4h8v7.2l-8-1.1v-6.1Zm9 0h9V21l-9-1.3v-7.3Z"/></svg>
+            </div>
+            <div>
+              <h3>Windows</h3>
+              <span class="muted">Self-contained setup.exe (Python 3.12 + Auto-Setup)</span>
+            </div>
+            <span class="os-dl-pill"><strong id="dlCountWindows">0</strong> downloads</span>
+          </div>
+          <div class="os-file-meta muted" id="buildInfoWindows">Ready: setup.exe (Includes Python 3.12 + Auto-Setup)</div>
+          <div class="os-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-download-os="setup.exe">Download setup.exe ↓</button>
+            <label class="btn btn-secondary btn-sm upload-label">
+              Upload Build ↑
+              <input type="file" class="hidden" data-upload-os="windows" accept=".exe,.msi,.zip,.7z" />
+            </label>
+          </div>
+        </article>
+
+        <!-- Linux -->
+        <article class="os-card" data-os-card="linux">
+          <div class="os-card-head">
+            <div class="os-card-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <div>
+              <h3>Linux</h3>
+              <span class="muted">AppImage, .deb, or .tar.gz bundle</span>
+            </div>
+            <span class="os-dl-pill"><strong id="dlCountLinux">0</strong> downloads</span>
+          </div>
+          <div class="os-file-meta muted" id="buildInfoLinux">Ready: MLauncher-Linux-v1.0.0.tar.gz (auto-bundled)</div>
+          <div class="os-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-download-os="linux">Download Linux ↓</button>
+            <label class="btn btn-secondary btn-sm upload-label">
+              Upload Build ↑
+              <input type="file" class="hidden" data-upload-os="linux" accept=".AppImage,.deb,.rpm,.tar.gz,.zip" />
+            </label>
+          </div>
+        </article>
+
+        <!-- Android -->
+        <article class="os-card" data-os-card="android">
+          <div class="os-card-head">
+            <div class="os-card-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <div>
+              <h3>Android</h3>
+              <span class="muted">APK package &amp; mobile companion</span>
+            </div>
+            <span class="os-dl-pill"><strong id="dlCountAndroid">0</strong> downloads</span>
+          </div>
+          <div class="os-file-meta muted" id="buildInfoAndroid">Ready: MLauncher-Android-v1.0.0.zip (upload your .apk)</div>
+          <div class="os-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-download-os="android">Download Android ↓</button>
+            <label class="btn btn-secondary btn-sm upload-label">
+              Upload APK ↑
+              <input type="file" class="hidden" data-upload-os="android" accept=".apk,.aab,.zip" />
+            </label>
+          </div>
+        </article>
+
+        <!-- macOS / Other -->
+        <article class="os-card" data-os-card="other">
+          <div class="os-card-head">
+            <div class="os-card-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <h3>macOS &amp; Other OS</h3>
+              <span class="muted">Universal Python source / .dmg / custom</span>
+            </div>
+            <span class="os-dl-pill"><strong id="dlCountOther">0</strong> downloads</span>
+          </div>
+          <div class="os-file-meta muted" id="buildInfoOther">Ready: MLauncher-Universal-v1.0.0.zip (auto-bundled)</div>
+          <div class="os-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-download-os="other">Download Universal ↓</button>
+            <label class="btn btn-secondary btn-sm upload-label">
+              Upload Build ↑
+              <input type="file" class="hidden" data-upload-os="other" />
+            </label>
+          </div>
+        </article>
+      </div>
+
+      <!-- Quick Start & Build Commands -->
+      <div class="download-box" style="margin-top:20px">
+        <div class="download-copy">
+          <span class="eyebrow">Developer Quick Start</span>
+          <h2>Run or compile MLauncher</h2>
+          <p>Launch instantly with <code>Launch_MLauncher.bat</code> or compile a single-file <code>MLauncher.exe</code> with your custom app icon baked in.</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span>Run from source (PowerShell)</span>
+              <button class="copy-btn" data-copy="python mlauncher.py">Copy</button>
+            </div>
+            <pre><code>pip install -r requirements.txt
+python mlauncher.py</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-head">
+              <span>Build Standalone MLauncher.exe</span>
+              <button class="copy-btn" data-copy="powershell -ExecutionPolicy Bypass -File packaging\build_exe.ps1">Copy</button>
+            </div>
+            <pre><code>powershell -ExecutionPolicy Bypass -File packaging\build_exe.ps1</code></pre>
+          </div>
+        </div>
+        <div class="download-card">
+          <div class="dl-badge">Mlauncher.UK.NF · v1.0.0</div>
+          <h3>Everything Included</h3>
+          <ul class="dl-list">
+            <li>Vanilla, Fabric, Forge, NeoForge &amp; Bedrock instances</li>
+            <li>Local Vanilla &amp; Paper Servers with live Owner Console</li>
+            <li>Modrinth Addons with Install &amp; With dependencies</li>
+            <li>Official Minecraft &amp; Popular Creators skins + 15 capes</li>
+            <li>9 Themes, Light/Dark/OLED &amp; custom backgrounds</li>
+          </ul>
+          <button class="btn btn-secondary full" id="openLaunchGuideBtn">View Setup &amp; Custom Domain Guide</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section shell" id="faq">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>How do I make the browser address bar show Mlauncher.UK.NF instead of 127.0.0.1:8080?</summary>
+          <p>For local preview on your PC, right-click <code>website/Setup_Local_Domain.ps1</code> and run it as Administrator once — then <code>Preview_Website.bat</code> opens <code>http://Mlauncher.UK.NF:8080</code>. To make <code>https://Mlauncher.UK.NF</code> live for everyone worldwide, register <code>Mlauncher.UK.NF</code> with any domain registrar and deploy the <code>website/</code> folder (already configured with <code>CNAME = Mlauncher.UK.NF</code>) on GitHub Pages, Cloudflare Pages, or Netlify.</p>
+        </details>
+        <details>
+          <summary>What is the difference between "Install" and "With dependencies"?</summary>
+          <p><strong>Install</strong> downloads only that single mod <code>.jar</code> into your instance. <strong>With dependencies</strong> downloads that mod plus every required library mod it depends on (such as Fabric API, Cloth Config, or Sodium) automatically so your game won't crash on startup.</p>
+        </details>
+        <details>
+          <summary>How does the Servers Owner Console work?</summary>
+          <p>Create a Vanilla or Paper server inside the <strong>Servers</strong> tab, click <strong>Start</strong>, and MLauncher automatically downloads the server JAR, accepts the EULA, and launches the server. You can then type any owner command (<code>op</code>, <code>gamemode</code>, <code>whitelist</code>, <code>tp</code>, <code>say</code>, <code>stop</code>) directly into the live console.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="brand">
+        <img src="assets/icon.png" alt="" width="22" height="22" class="brand-icon" />
+        <span>Mlauncher<em class="brand-tld">.UK.NF</em></span>
+      </div>
+      <p class="muted">Created by <strong>fortlegend</strong> · Not affiliated with Mojang AB, Microsoft, Fabric, Forge, or NeoForge.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL: CHOOSE YOUR OS (Matching screenshot: Windows / Linux / Android) -->
+  <dialog class="guide-dialog os-dialog" id="osDialog">
+    <div class="dialog-head">
+      <div>
+        <h3>Choose your OS</h3>
+        <p class="muted" style="font-size:13px;margin-top:2px">MLauncher v1.0.0 · <strong id="modalTotalDownloads">0</strong> downloads</p>
+      </div>
+      <button class="close-dialog" id="closeOsDialogBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body os-chooser-list">
+      <div class="os-choice-row" id="osChoiceWinRow">
+        <div class="os-choice-left">
+          <div class="os-choice-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 5.5 11 4.4v7.2H3V5.5Zm9-1.2 9-1.3v8.6h-9V4.3ZM3 12.4h8v7.2l-8-1.1v-6.1Zm9 0h9V21l-9-1.3v-7.3Z"/></svg>
+          </div>
+          <div>
+            <strong>Windows</strong>
+            <span class="muted">Installer or standalone · <em id="modalWinCount">0</em> downloads</span>
+          </div>
+        </div>
+        <button type="button" class="os-choice-action" id="osWinExpandBtn">Choose →</button>
+      </div>
+
+      <div class="os-win-subchoices hidden" id="osWinSubchoices">
+        <button type="button" class="btn btn-primary btn-sm" data-download-os="setup.exe">Download setup.exe (Python Included) ↓</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-download-os="windows-portable">Standalone Portable ZIP ↓</button>
+      </div>
+
+      <div class="os-choice-row">
+        <div class="os-choice-left">
+          <div class="os-choice-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </div>
+          <div>
+            <strong>Linux</strong>
+            <span class="muted">AppImage / Bundle · <em id="modalLinuxCount">0</em> downloads</span>
+          </div>
+        </div>
+        <button type="button" class="os-choice-action" data-download-os="linux">AppImage ↓</button>
+      </div>
+
+      <div class="os-choice-row">
+        <div class="os-choice-left">
+          <div class="os-choice-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <strong>Android</strong>
+            <span class="muted">APK package · <em id="modalAndroidCount">0</em> downloads</span>
+          </div>
+        </div>
+        <button type="button" class="os-choice-action" data-download-os="android">APK ↓</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Setup & Domain Guide Modal -->
+  <dialog class="guide-dialog" id="guideDialog">
+    <div class="dialog-head">
+      <h3>Mlauncher.UK.NF Setup &amp; Domain Guide</h3>
+      <button class="close-dialog" id="closeGuideBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p><strong>1. Launch MLauncher Desktop App:</strong></p>
+      <pre><code>Launch_MLauncher.bat</code></pre>
+      <p><strong>2. Preview at <code>http://Mlauncher.UK.NF:8080</code> locally (run once as Admin):</strong></p>
+      <pre><code>website\Setup_Local_Domain.ps1</code></pre>
+      <p><strong>3. Build Standalone <code>MLauncher.exe</code>:</strong></p>
+      <pre><code>powershell -ExecutionPolicy Bypass -File packaging\build_exe.ps1</code></pre>
+    </div>
+  </dialog>
+
+  <div class="web-toast hidden" id="webToast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
