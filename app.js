@@ -15,10 +15,28 @@ const DEMO_ADDONS = [
 ];
 
 const DEFAULT_STATS = { total: 0, windows: 0, linux: 0, android: 0, other: 0 };
-const STATS_LEDGER_KEY = "mlauncher_fun_ledger_v3";
-const PUBLISH_DELAY_MS = 180 * 1000; // 3 minutes before a download shows up on refresh
-const SPAM_COOLDOWN_MS = 1800 * 1000; // 30 min anti-spam per downloader
+const PLATFORMS = ["windows", "linux", "android", "other"];
+const COUNTER_STATE_KEY = "mlauncher_uk_nf_dl_guard_v1";
+const PUBLISH_DELAY_MS = 180 * 1000; // 3 minutes before downloader's own browser reflects their hit on refresh
+const SPAM_COOLDOWN_MS = 1800 * 1000; // 30 min anti-spam per downloader per OS
+
+// Shared global counter providers (work across ALL visitors/devices on static GitHub Pages)
+const GLOBAL_NAMESPACE = "mlauncher-uk-nf-dl-v1";
+const GLOBAL_PROVIDERS = [
+  {
+    name: "abacus",
+    getUrl: (bucket) => `https://abacus.jasoncameron.dev/get/${GLOBAL_NAMESPACE}/${bucket}`,
+    hitUrl: (bucket) => `https://abacus.jasoncameron.dev/hit/${GLOBAL_NAMESPACE}/${bucket}`,
+  },
+  {
+    name: "countapi",
+    getUrl: (bucket) => `https://countapi.mileshilliard.com/api/v1/get/${GLOBAL_NAMESPACE.replace(/-/g, "_")}_${bucket}`,
+    hitUrl: (bucket) => `https://countapi.mileshilliard.com/api/v1/hit/${GLOBAL_NAMESPACE.replace(/-/g, "_")}_${bucket}`,
+  },
+];
+
 let statsCache = { ...DEFAULT_STATS };
+let hasLocalApi = false;
 let demoFilter = "all";
 let launchTimer = null;
 
@@ -67,7 +85,7 @@ function renderStats(stats, builds) {
 
   if (builds) {
     const map = [
-      ["windows", "buildInfoWindows", "setup.exe (Windows Installer)"],
+      ["windows", "buildInfoWindows", "setup.exe (Includes Python 3.12 + Auto-Setup)"],
       ["linux", "buildInfoLinux", "MLauncher-Linux-v1.0.0.tar.gz"],
       ["android", "buildInfoAndroid", "MLauncher-Android-v1.0.0.zip (upload your .apk)"],
       ["other", "buildInfoOther", "MLauncher-Universal-v1.0.0.zip"],
@@ -88,84 +106,170 @@ function renderStats(stats, builds) {
   }
 }
 
-function loadLocalFallbackStatsOnRefresh() {
+function readGuardState() {
   try {
-    const raw = localStorage.getItem(STATS_LEDGER_KEY);
-    const ledger = raw ? JSON.parse(raw) : { published: { ...DEFAULT_STATS }, pending: [], lastByBucket: {} };
-    const now = Date.now();
-    const stillPending = [];
-    for (const item of ledger.pending || []) {
-      if (now >= item.visibleAt) {
-        const b = item.bucket || "windows";
-        ledger.published.total = (ledger.published.total || 0) + 1;
-        ledger.published[b] = (ledger.published[b] || 0) + 1;
-      } else {
-        stillPending.push(item);
-      }
+    const raw = localStorage.getItem(COUNTER_STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        lastByBucket: parsed.lastByBucket && typeof parsed.lastByBucket === "object" ? parsed.lastByBucket : {},
+        selfHolds: Array.isArray(parsed.selfHolds) ? parsed.selfHolds : [],
+      };
     }
-    ledger.pending = stillPending;
-    localStorage.setItem(STATS_LEDGER_KEY, JSON.stringify(ledger));
-    return ledger.published;
-  } catch {
-    return { ...DEFAULT_STATS };
-  }
+  } catch {}
+  return { lastByBucket: {}, selfHolds: [] };
 }
 
-function queueLocalFallbackDownload(bucket) {
+function writeGuardState(state) {
   try {
-    const raw = localStorage.getItem(STATS_LEDGER_KEY);
-    const ledger = raw ? JSON.parse(raw) : { published: { ...DEFAULT_STATS }, pending: [], lastByBucket: {} };
-    const now = Date.now();
-    const last = Number((ledger.lastByBucket || {})[bucket] || 0);
-    if (now - last < SPAM_COOLDOWN_MS) return; // Anti-spam: do not count repeated clicks
-    ledger.lastByBucket = ledger.lastByBucket || {};
-    ledger.lastByBucket[bucket] = now;
-    ledger.pending = ledger.pending || [];
-    ledger.pending.push({ bucket, visibleAt: now + PUBLISH_DELAY_MS });
-    localStorage.setItem(STATS_LEDGER_KEY, JSON.stringify(ledger));
+    localStorage.setItem(COUNTER_STATE_KEY, JSON.stringify(state));
   } catch {}
+}
+
+function applySelfHold(globalStats) {
+  const now = Date.now();
+  const guard = readGuardState();
+  const activeHolds = guard.selfHolds.filter((h) => h && typeof h.releaseAt === "number" && now < h.releaseAt);
+  if (activeHolds.length !== guard.selfHolds.length) {
+    guard.selfHolds = activeHolds;
+    writeGuardState(guard);
+  }
+  const adjusted = { ...globalStats };
+  for (const h of activeHolds) {
+    const b = PLATFORMS.includes(h.bucket) ? h.bucket : "windows";
+    adjusted[b] = Math.max(0, Number(adjusted[b] || 0) - 1);
+  }
+  adjusted.total = PLATFORMS.reduce((sum, b) => sum + Number(adjusted[b] || 0), 0);
+  return adjusted;
+}
+
+async function fetchBucketCount(provider, bucket) {
+  const res = await fetch(provider.getUrl(bucket), {
+    method: "GET",
+    mode: "cors",
+    cache: "no-store",
+  });
+  if (res.status === 404) return 0; // Key has not been incremented yet -> 0 downloads
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const val = Number(data && data.value);
+  return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+}
+
+async function fetchGlobalStats() {
+  for (const provider of GLOBAL_PROVIDERS) {
+    try {
+      const values = await Promise.all(PLATFORMS.map((b) => fetchBucketCount(provider, b)));
+      const stats = {
+        windows: values[0],
+        linux: values[1],
+        android: values[2],
+        other: values[3],
+        total: values[0] + values[1] + values[2] + values[3],
+      };
+      return stats;
+    } catch {
+      // Try next failover provider
+    }
+  }
+  return { ...DEFAULT_STATS };
+}
+
+function recordGlobalDownload(bucket) {
+  const safeBucket = PLATFORMS.includes(bucket) ? bucket : "windows";
+  const now = Date.now();
+  const guard = readGuardState();
+  const lastTs = Number(guard.lastByBucket[safeBucket] || 0);
+
+  // Anti-spam: same visitor spamming the download button still gets setup.exe every time,
+  // but only 1 download per 30-minute window increments the shared global counter.
+  if (now - lastTs < SPAM_COOLDOWN_MS) {
+    return false;
+  }
+
+  guard.lastByBucket[safeBucket] = now;
+  guard.selfHolds.push({ bucket: safeBucket, releaseAt: now + PUBLISH_DELAY_MS });
+  writeGuardState(guard);
+
+  // Fire global increment immediately with keepalive so it completes even if visitor closes the tab right away.
+  // Primary provider first, automatic failover if unreachable.
+  (async () => {
+    for (const provider of GLOBAL_PROVIDERS) {
+      try {
+        const res = await fetch(provider.hitUrl(safeBucket), {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store",
+          keepalive: true,
+        });
+        if (res.ok) return;
+      } catch {
+        // Try fallback provider
+      }
+    }
+  })();
+
+  return true;
 }
 
 async function fetchDownloadStats() {
   // Only runs on initial page load / manual refresh (NEVER auto-changes when clicking Download!)
-  try {
-    const res = await fetch("/api/downloads", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.ok) {
-        renderStats(data.stats, data.builds);
-        return;
+  const isLocalServerHost =
+    window.location.hostname === "127.0.0.1" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "::1" ||
+    window.location.port === "8080";
+
+  if (window.location.protocol.startsWith("http") && isLocalServerHost) {
+    try {
+      const res = await fetch("/api/downloads", { cache: "no-store" });
+      if (res.ok) {
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          if (data && data.ok) {
+            hasLocalApi = true;
+            renderStats(data.stats, data.builds);
+            return;
+          }
+        }
       }
+    } catch {
+      // Fall through to shared global cloud counter
     }
-  } catch {
-    // Static file:// preview without serve.py — use 3-minute refresh-only local ledger
   }
-  renderStats(loadLocalFallbackStatsOnRefresh(), null);
+
+  hasLocalApi = false;
+  const globalStats = await fetchGlobalStats();
+  renderStats(applySelfHold(globalStats), null);
 }
 
 async function triggerOsDownload(platform) {
   const bucket = platform === "setup.exe" || platform.startsWith("windows") ? "windows" : platform;
-  const isWinSetup = platform === "windows" || platform === "setup.exe";
+  const isWinSetup = platform === "windows" || platform === "setup.exe" || platform === "windows-portable";
 
-  // Always let the user download setup.exe every time they click — WITHOUT auto-changing the counter!
-  try {
-    if (window.location.protocol.startsWith("http")) {
-      const probe = await fetch("/api/downloads", { cache: "no-store" });
-      if (probe.ok) {
-        const a = document.createElement("a");
-        a.href = `/api/download/${encodeURIComponent(isWinSetup ? "setup.exe" : platform)}?t=${Date.now()}`;
-        a.download = isWinSetup ? "setup.exe" : "";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast(isWinSetup ? "Downloading setup.exe — run it to install MLauncher!" : `Downloading MLauncher for ${platform}...`);
-        return;
-      }
-    }
-  } catch {}
+  // 1. Local Python serve.py mode (full server-side download & anti-spam 3-min delayed ledger)
+  if (hasLocalApi) {
+    const a = document.createElement("a");
+    a.href = `/api/download/${encodeURIComponent(platform === "windows" ? "setup.exe" : platform)}?t=${Date.now()}`;
+    a.download = isWinSetup && platform !== "windows-portable" ? "setup.exe" : "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(isWinSetup ? "Downloading setup.exe — run it to install MLauncher!" : `Downloading MLauncher for ${platform}...`);
+    return;
+  }
 
-  // Static / file:// direct fallback: download local setup.exe directly and queue 3-min refresh-only count
-  queueLocalFallbackDownload(bucket);
+  // 2. Static global hosting mode (Mlauncher.UK.NF / GitHub Pages)
+  if (!isWinSetup) {
+    showToast("Windows setup.exe is available now — Linux & Android builds are coming soon!");
+    return;
+  }
+
+  // Always let the user download setup.exe every time they click — WITHOUT auto-changing the displayed counter.
+  // Legitimate downloads increment the shared global counter so ALL visitors (and you) see the count!
+  recordGlobalDownload(bucket);
+
   const a = document.createElement("a");
   a.href = "setup.exe";
   a.download = "setup.exe";
