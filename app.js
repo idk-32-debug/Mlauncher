@@ -16,12 +16,14 @@ const DEMO_ADDONS = [
 
 const DEFAULT_STATS = { total: 0, windows: 0, linux: 0, android: 0, other: 0 };
 const PLATFORMS = ["windows", "linux", "android", "other"];
-const COUNTER_STATE_KEY = "mlauncher_uk_nf_dl_guard_v1";
+const COUNTER_STATE_KEY = "mlauncher_uk_nf_dl_guard_v2";
 const PUBLISH_DELAY_MS = 180 * 1000; // 3 minutes before downloader's own browser reflects their hit on refresh
 const SPAM_COOLDOWN_MS = 1800 * 1000; // 30 min anti-spam per downloader per OS
 
-// Shared global counter providers (work across ALL visitors/devices on static GitHub Pages)
-const GLOBAL_NAMESPACE = "mlauncher-uk-nf-dl-v1";
+// Dual-mirrored global cloud counters (work across ALL visitors & ALL devices worldwide).
+// Both providers receive every verified download and reads take max() across providers
+// so even if one ISP/ad-blocker blocks one host, counts still stay globally synchronized.
+const GLOBAL_NAMESPACE = "mlauncher-uk-nf-dl-v2";
 const GLOBAL_PROVIDERS = [
   {
     name: "abacus",
@@ -37,8 +39,14 @@ const GLOBAL_PROVIDERS = [
 
 let statsCache = { ...DEFAULT_STATS };
 let hasLocalApi = false;
+const hitInFlight = new Set();
 let demoFilter = "all";
 let launchTimer = null;
+
+// Clean up any legacy browser-only localStorage ledger from older cached builds
+try {
+  localStorage.removeItem("mlauncher_fun_ledger_v3");
+} catch {}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -143,40 +151,64 @@ function applySelfHold(globalStats) {
   return adjusted;
 }
 
+async function fetchWithTimeout(url, opts = {}, timeoutMs = 6000) {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    return await fetch(url, controller ? { ...opts, signal: controller.signal } : opts);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function fetchBucketCount(provider, bucket) {
-  const res = await fetch(provider.getUrl(bucket), {
-    method: "GET",
-    mode: "cors",
-    cache: "no-store",
-  });
-  if (res.status === 404) return 0; // Key has not been incremented yet -> 0 downloads
+  const res = await fetchWithTimeout(
+    provider.getUrl(bucket),
+    { method: "GET", mode: "cors", cache: "no-store" },
+    6000
+  );
+  if (res.status === 404) return 0; // Fresh counter key -> 0 downloads
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   const val = Number(data && data.value);
   return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
 }
 
-async function fetchGlobalStats() {
-  for (const provider of GLOBAL_PROVIDERS) {
-    try {
-      const values = await Promise.all(PLATFORMS.map((b) => fetchBucketCount(provider, b)));
-      const stats = {
-        windows: values[0],
-        linux: values[1],
-        android: values[2],
-        other: values[3],
-        total: values[0] + values[1] + values[2] + values[3],
-      };
-      return stats;
-    } catch {
-      // Try next failover provider
-    }
-  }
-  return { ...DEFAULT_STATS };
+async function fetchProviderStats(provider) {
+  const values = await Promise.all(PLATFORMS.map((b) => fetchBucketCount(provider, b)));
+  return {
+    windows: values[0],
+    linux: values[1],
+    android: values[2],
+    other: values[3],
+  };
 }
 
-function recordGlobalDownload(bucket) {
+async function fetchGlobalStats() {
+  const settled = await Promise.allSettled(GLOBAL_PROVIDERS.map((p) => fetchProviderStats(p)));
+  const merged = { windows: 0, linux: 0, android: 0, other: 0 };
+  let anySucceeded = false;
+
+  for (const r of settled) {
+    if (r.status === "fulfilled" && r.value) {
+      anySucceeded = true;
+      for (const b of PLATFORMS) {
+        merged[b] = Math.max(merged[b], Number(r.value[b] || 0));
+      }
+    }
+  }
+
+  if (!anySucceeded) {
+    return { ...DEFAULT_STATS };
+  }
+  merged.total = PLATFORMS.reduce((sum, b) => sum + merged[b], 0);
+  return merged;
+}
+
+async function recordGlobalDownload(bucket) {
   const safeBucket = PLATFORMS.includes(bucket) ? bucket : "windows";
+  if (hitInFlight.has(safeBucket)) return false;
+
   const now = Date.now();
   const guard = readGuardState();
   const lastTs = Number(guard.lastByBucket[safeBucket] || 0);
@@ -187,29 +219,32 @@ function recordGlobalDownload(bucket) {
     return false;
   }
 
-  guard.lastByBucket[safeBucket] = now;
-  guard.selfHolds.push({ bucket: safeBucket, releaseAt: now + PUBLISH_DELAY_MS });
-  writeGuardState(guard);
+  hitInFlight.add(safeBucket);
+  try {
+    // Mirror the hit to BOTH global cloud providers so any device worldwide sees the count
+    const results = await Promise.allSettled(
+      GLOBAL_PROVIDERS.map(async (provider) => {
+        const res = await fetchWithTimeout(
+          provider.hitUrl(safeBucket),
+          { method: "GET", mode: "cors", cache: "no-store", keepalive: true },
+          5000
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return true;
+      })
+    );
 
-  // Fire global increment immediately with keepalive so it completes even if visitor closes the tab right away.
-  // Primary provider first, automatic failover if unreachable.
-  (async () => {
-    for (const provider of GLOBAL_PROVIDERS) {
-      try {
-        const res = await fetch(provider.hitUrl(safeBucket), {
-          method: "GET",
-          mode: "cors",
-          cache: "no-store",
-          keepalive: true,
-        });
-        if (res.ok) return;
-      } catch {
-        // Try fallback provider
-      }
+    const anyRecorded = results.some((r) => r.status === "fulfilled" && r.value === true);
+    if (anyRecorded) {
+      const freshGuard = readGuardState();
+      freshGuard.lastByBucket[safeBucket] = now;
+      freshGuard.selfHolds.push({ bucket: safeBucket, releaseAt: now + PUBLISH_DELAY_MS });
+      writeGuardState(freshGuard);
     }
-  })();
-
-  return true;
+    return anyRecorded;
+  } finally {
+    hitInFlight.delete(safeBucket);
+  }
 }
 
 async function fetchDownloadStats() {
@@ -260,15 +295,20 @@ async function triggerOsDownload(platform) {
     return;
   }
 
-  // 2. Static global hosting mode (Mlauncher.UK.NF / GitHub Pages)
+  // 2. Static global hosting mode (Mlauncher.UK.NF / GitHub Pages / Cloudflare Pages / Netlify)
   if (!isWinSetup) {
     showToast("Windows setup.exe is available now — Linux & Android builds are coming soon!");
     return;
   }
 
-  // Always let the user download setup.exe every time they click — WITHOUT auto-changing the displayed counter.
-  // Legitimate downloads increment the shared global counter so ALL visitors (and you) see the count!
-  recordGlobalDownload(bucket);
+  showToast("Downloading setup.exe — run it to install MLauncher!");
+
+  // Await the global counter hit (up to 1.2s max) BEFORE triggering file download so the browser
+  // never cancels the request on navigation/download start. Displayed numbers NEVER auto-change on click.
+  await Promise.race([
+    recordGlobalDownload(bucket),
+    new Promise((resolve) => setTimeout(resolve, 1200)),
+  ]);
 
   const a = document.createElement("a");
   a.href = "setup.exe";
@@ -276,7 +316,6 @@ async function triggerOsDownload(platform) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  showToast("Downloading setup.exe — run it to install MLauncher!");
 }
 
 async function uploadOsBuild(platform, file) {
